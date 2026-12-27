@@ -1,0 +1,6 @@
+{
+  "name": "NEXA AI",
+  "description": "Asistente inteligente NEXA AI (ALFA 1) con respuestas en streaming y memoria persistente privada en Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

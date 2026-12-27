@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User profile and persistent AI response preferences across conversations.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the assistant header."
+        },
+        "responseStyle": {
+          "type": "string",
+          "enum": ["concise", "balanced", "detailed"],
+          "description": "Preferred length and depth of AI responses."
+        },
+        "language": {
+          "type": "string",
+          "description": "Preferred language for responses."
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["professional", "friendly", "technical"],
+          "description": "Preferred conversational tone."
+        },
+        "customInstructions": {
+          "type": "string",
+          "description": "Explicit user-authorized persistent instructions."
+        },
+        "modelMode": {
+          "type": "string",
+          "enum": ["balanced", "turbo"],
+          "description": "Selected ALFA 1 inference speed/quality profile."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when preferences were created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when preferences were last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "responseStyle",
+        "language",
+        "tone",
+        "customInstructions",
+        "modelMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Explicitly user-authorized persistent memory item consulted by NEXA AI.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the owner."
+        },
+        "content": {
+          "type": "string",
+          "description": "Authorized fact, preference, or project context."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["PREFERENCE", "FACT", "PROJECT", "CONTEXT"],
+          "description": "Memory classification category."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether NEXA AI actively consults this memory when responding."
+        },
+        "authorizedByUser": {
+          "type": "boolean",
+          "description": "Confirms explicit user authorization to persist this memory."
+        },
+        "sourceLabel": {
+          "type": "string",
+          "description": "Origin label indicating how the user authorized this memory."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when memory was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when memory was updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "content",
+        "category",
+        "active",
+        "authorizedByUser",
+        "sourceLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Saved conversation thread for a single user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short title summarizing the conversation."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Preview snippet of the most recent message."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total persisted messages in this conversation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when conversation started (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when conversation was last active (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "lastMessagePreview",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual user or assistant message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the owner."
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation document ID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Message author role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content."
+        },
+        "memoriesUsedCount": {
+          "type": "integer",
+          "description": "Number of authorized memories consulted for this assistant turn."
+        },
+        "modelUsed": {
+          "type": "string",
+          "description": "Gemini model identifier used to generate this reply."
+        },
+        "latencyMs": {
+          "type": "integer",
+          "description": "End-to-end response time in milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when message was stored (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "conversationId",
+        "role",
+        "text",
+        "memoriesUsedCount",
+        "modelUsed",
+        "latencyMs",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Per-user AI preferences and configuration."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "Authorized persistent memories scoped strictly to the owning user."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Conversation history threads scoped strictly to the owning user."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Ordered chat messages within a user's conversation."
+    }
+  }
+}
